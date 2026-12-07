@@ -24,13 +24,13 @@
 ## Segment 2 — CoinGecko Full-Catalog Discovery & Local Search (0:35 – 1:15)
 
 **Visual:**
-- Show the **`Qualified`** tab (`No qualified assets right now` — call this out proudly as real risk discipline!), then click **`Watchlist`** showing ~22–26 live Solana tokens (`PUMP`, `BOME`, `RAY`, `JITOSOL`, `CBBTC`, `ZEC`, `JUP`) with live CoinGecko prices and 24h changes.
-- Type **`SOL`** in the Sentinel search bar, showing instant results (`SOL — Not qualified`, `JITOSOL — Watchlist`, `ZEC — Watchlist`, `JUP — Watchlist`) and the **"Data by CoinGecko API"** attribution link at the bottom.
+- Show the **`Qualified`** tab (`No qualified assets right now` — call this out proudly as real risk discipline!), then click **`Watchlist`** showing ~70+ live Solana tokens (`PUMP`, `WIF`, `FARTCOIN`, `RAY`, `JITOSOL`, `POPCAT`, `MEW`, `ZEC`, `JUP`) with live CoinGecko prices and 24h changes.
+- Type **`SOL`** or **`WIF`** in the Sentinel search bar, showing instant results (`WIF — Watchlist`, `JITOSOL — Watchlist`, `JUP — Watchlist`) and the **"Data by CoinGecko API"** attribution link at the bottom.
 
 **Narration (~95 words):**
 > "Under the hood, Sentinel pulls CoinGecko's entire active Solana catalog—nearly 7,000 SPL mints—not just a top-20 trending page. Every token is keyed strictly by its canonical Solana mint address, with native SOL mapped explicitly to its wrapped pool identity and USD stablecoins automatically excluded.
 >
-> Every mint is enriched in 50-token batches through CoinGecko's Solana Onchain API with top DEX pool data. Right now, our `Qualified` tab accurately shows zero assets—we never invent setups to make a screen look busy. Instead, tokens that clear our general **$1 million primary-pool 24-hour volume floor** appear on the `Watchlist`, and search runs locally across the entire catalog with zero upstream API cost per keystroke."
+> Every mint is enriched in 50-token batches through CoinGecko's Solana Onchain API with top DEX pool data. Right now, our `Qualified` tab accurately shows zero assets—we never invent setups to make a screen look busy. Instead, tokens clearing our **$200,000 primary-pool 24-hour volume floor** alongside liquidity, market cap, and pool-age gates appear on the `Watchlist`, and search runs locally across the entire catalog with zero upstream API cost per keystroke."
 
 ---
 
@@ -44,7 +44,7 @@
 **Narration (~120 words):**
 > "Let's inspect **Jupiter (`JUP`)** live. On the Overview tab, Sentinel separates circulating market cap from FDV and exposes primary-pool liquidity, 24-hour volume, 992 days of pool age, transaction activity, holder count, top-10 concentration, and liquidity pools—all driven directly by CoinGecko's Solana on-chain and pool endpoints.
 >
-> Now watch what makes Sentinel different when we switch to **Technical Analysis**. Even though JUP clears market cap, liquidity, pool age, and our $1 million volume floor, Sentinel does **not** force a trade signal. Instead, it fetches 260 completed 1-hour bars, 260 4-hour bars, and 220 daily bars from CoinGecko's OHLCV endpoint—detects real gaps in the 1H and 4H candle history—and explains in plain language exactly why qualification is still pending."
+> Now watch what makes Sentinel different when we switch to **Technical Analysis**. Even though JUP clears market cap, liquidity, pool age, and our $200,000 volume floor, Sentinel does **not** force a trade signal. Instead, it fetches 260 completed 1-hour bars, 260 4-hour bars, and 220 daily bars from CoinGecko's OHLCV endpoint—detects real gaps in the 1H and 4H candle history—and explains in plain language exactly why qualification is still pending."
 
 ---
 
@@ -55,9 +55,9 @@
 - Optional 10-second split or terminal glance at the public GitHub repository README + architecture diagram (showing `SpotStrategyAdapter`, SQLite WAL store, `SENTINEL_ADMISSION_ENABLED=false`, and passing `pytest` + `npm test`).
 
 **Narration (~115 words):**
-> "Risk management is enforced at every layer. Sentinel checks prior pool observations to block assets suffering 50% liquidity drops, rejects price divergence above 5%, blocks provider-reported honeypots, and automatically suspends stale snapshots after two hours.
+> "Risk management is enforced at every layer. Sentinel checks prior pool observations to block assets suffering 50% liquidity drops, rejects price divergence above 5%, blocks provider-reported honeypots, assesses 10 candidates per cycle while preserving valid candle checks within a 6-hour freshness window, and suspends stale snapshots after two hours.
 >
-> Only when an asset clears every metric and candle gate—and automatic admission is explicitly enabled—can it cross our **spot-only `SpotStrategyAdapter`** boundary into technical evaluation, restricted strictly to **Long, READY, TRADE** setups with defined entry zones, invalidation stops, and risk-reward ratios—never shorts, never unvetted alerts, and never automated wallet execution.
+> While public admission remains disabled, Sentinel continuously runs **isolated shadow technical analysis** to evaluate genuine opportunities internally without publishing unvalidated trades. Only when an asset clears every metric and candle gate—and public admission is explicitly enabled—can it cross our **spot-only `SpotStrategyAdapter`** boundary into **Long, READY, TRADE** setups with defined entry zones, invalidation stops, and risk-reward ratios—never shorts, never unvetted alerts, and never automated wallet execution.
 >
 > The full Sentinel backend, CoinGecko provider, qualification engine, SQLite WAL cache, and React UI are open-source and runnable end-to-end from our GitHub README, and live right now at **swiftchart.xyz**. Thanks for watching."
 

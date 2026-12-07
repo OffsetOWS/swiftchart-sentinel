@@ -26,13 +26,14 @@ class SentinelSettings(BaseSettings):
     sentinel_monthly_request_budget: int = Field(150000, ge=1)
     sentinel_cycle_request_budget: int = Field(250, ge=1, le=500)
     sentinel_request_spacing_seconds: float = Field(1.2, ge=0)
-    sentinel_max_candle_assets: int = Field(5, ge=1, le=50)
+    sentinel_max_candle_assets: int = Field(10, ge=1, le=50)
+    sentinel_candle_freshness_seconds: int = Field(21600, ge=3600)
     sentinel_max_price_divergence: float = Field(0.05, gt=0, le=1)
     sentinel_liquidity_observation_seconds: int = Field(3600, ge=900)
-    sentinel_min_volume_usd: float = Field(1_000_000, gt=0, allow_inf_nan=False)
-    sentinel_established: TierPolicy = TierPolicy(market_cap=50_000_000, liquidity=2_000_000, volume=1_000_000, age_days=180)
-    sentinel_emerging: TierPolicy = TierPolicy(market_cap=5_000_000, liquidity=500_000, volume=250_000, age_days=90)
-    sentinel_watchlist: TierPolicy = TierPolicy(market_cap=1_000_000, liquidity=100_000, volume=100_000, age_days=30)
+    sentinel_min_volume_usd: float = Field(200_000, gt=0, allow_inf_nan=False)
+    sentinel_established: TierPolicy = TierPolicy(market_cap=50_000_000, liquidity=2_000_000, volume=200_000, age_days=180)
+    sentinel_emerging: TierPolicy = TierPolicy(market_cap=5_000_000, liquidity=500_000, volume=200_000, age_days=90)
+    sentinel_watchlist: TierPolicy = TierPolicy(market_cap=1_000_000, liquidity=100_000, volume=200_000, age_days=30)
 
 
 @lru_cache

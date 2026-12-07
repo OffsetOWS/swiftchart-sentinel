@@ -15,7 +15,7 @@ Long-tail Solana markets do not lack token screeners—they lack **risk-first op
 
 **SwiftChart Sentinel is a Solana trading intelligence and opportunity qualification platform—not another token screener.** Its core thesis is simple: **an asset must earn the right to be analyzed.**
 
-Sentinel continuously indexes CoinGecko's active Solana catalog (~6,900+ SPL mints), enforces a strict **$1,000,000 primary-pool 24h volume floor**, excludes USD stablecoins, verifies pool-level liquidity, pool age, sustained liquidity retention, price consistency, security signals, and continuous **1H / 4H / 1D** OHLCV candle history, and surfaces every blocking risk in plain language. Unqualified, stale, or data-incomplete tokens never become trading setups—traders see exact numbers and exact reasons why an asset is held on the Watchlist or excluded.
+Sentinel continuously indexes CoinGecko's active Solana catalog (~6,900+ SPL mints), enforces a strict **$200,000 primary-pool 24h volume floor**, excludes USD stablecoins, verifies pool-level liquidity, pool age, sustained liquidity retention, price consistency, security signals, and continuous **1H / 4H / 1D** OHLCV candle history, and surfaces every blocking risk in plain language. Unqualified, stale, or data-incomplete tokens never become trading setups—traders see exact numbers and exact reasons why an asset is held on the Watchlist or excluded.
 
 ---
 
@@ -40,7 +40,7 @@ CoinGecko Pro API is the core data backbone driving Sentinel's discovery, qualif
 3. **Batched On-Chain Solana Market Data (`/onchain/networks/solana/tokens/multi/{addresses}?include=top_pools`):** Fetches up to 50 SPL mints per request across the entire active catalog with no arbitrary top-page cap, capturing circulating market cap, FDV, primary DEX pool liquidity, 24h volume, pool creation age, 24h buy/sell transaction counts, and multi-pool reserve breakdowns.
 4. **Token Security & Holder Metadata (`/onchain/networks/solana/pools/{pool_address}/info`):** Retrieves provider-reported honeypot flags, holder counts, and top-10 holder concentration for candle-eligible candidates. Provider-reported honeypots block qualification; missing fields remain explicitly marked as unverified.
 5. **Paginated Multi-Timeframe OHLCV Candles (`/onchain/networks/solana/pools/{pool_address}/ohlcv/{timeframe}`):** Fetches **260 completed 1H bars**, **260 completed 4H bars**, and **220 completed 1D bars** (paging backward across CoinGecko's per-request range window and stripping forming candles) to verify continuity and freshness before any technical evaluation.
-6. **Budget, Cache & Rate-Limit Stewardship:** Every upstream HTTP call uses `x-cg-pro-api-key` via `SecretStr` (never leaked in logs or client bundles), enforces 1.2-second request spacing, persists response caches and cycle/daily/monthly credit counters in SQLite (`250/cycle`, `5,000/day`, `150,000/month`), and rotates candle verification slots across eligible candidates.
+6. **Budget, Cache & Rate-Limit Stewardship:** Every upstream HTTP call uses `x-cg-pro-api-key` via `SecretStr` (never leaked in logs or client bundles), enforces 1.2-second request spacing, persists response caches and cycle/daily/monthly credit counters in SQLite (`250/cycle`, `5,000/day`, `150,000/month`), assesses up to **10 candle candidates per cycle**, and preserves valid candle assessments within a **6-hour freshness window** to prevent unnecessary qualification resets across rotation cycles.
 
 ---
 
@@ -51,9 +51,9 @@ Sentinel is purpose-built for **Solana on-chain spot markets**:
 - **Canonical SPL Mint Identity:** Every asset is keyed and validated by its exact Base58 Solana mint address (`[1-9A-HJ-NP-Za-km-z]{32,44}`). Native `SOL` is explicitly mapped to its canonical wrapped SOL pool identity (`So11111111111111111111111111111111111111112`). Duplicate tickers from unrelated mints never collide.
 - **Primary Solana DEX Pool Verification:** Evaluates actual Solana DEX pools (Raydium, Meteora, Orca, PumpSwap, etc.), verifying base/quote orientation so token price, 24h volume, liquidity, pool age, and 24h buyer/seller activity correspond strictly to the target SPL mint.
 - **Conservative On-Chain Qualification Tiers:**
-  - **General Volume Floor:** Inclusive **$1,000,000 minimum 24h USD volume** in the selected primary Solana pool across all tiers, search results, and detail views. Missing/invalid volume fails closed.
-  - **Tier Thresholds:** `ESTABLISHED` (≥ \$50M mcap, ≥ \$2M liquidity, ≥ \$1M volume, ≥ 180d pool age), `EMERGING` (≥ \$5M mcap, ≥ \$500K liquidity, ≥ \$250K volume before general floor, ≥ 90d age), `WATCHLIST` (≥ \$1M mcap, ≥ \$100K liquidity, ≥ 30d age).
-  - **Sustained Liquidity & Integrity Checks:** Tracks historical pool observations in SQLite to detect >50% liquidity deterioration, rejects >5% token-vs-pool price divergence, requires gap-free/fresh 1H/4H/1D candle history, and suspends stale snapshots automatically after 2 hours.
+  - **General Volume Floor:** Inclusive **$200,000 minimum 24h USD volume** in the selected primary Solana pool across all tiers, search results, and detail views. Missing/invalid volume fails closed.
+  - **Tier Thresholds:** `ESTABLISHED` (≥ \$50M mcap, ≥ \$2M liquidity, ≥ \$200K volume, ≥ 180d pool age), `EMERGING` (≥ \$5M mcap, ≥ \$500K liquidity, ≥ \$200K volume, ≥ 90d age), `WATCHLIST` (≥ \$1M mcap, ≥ \$100K liquidity, ≥ \$200K volume, ≥ 30d age).
+  - **Sustained Liquidity, Freshness & Shadow Analysis:** Tracks historical pool observations in SQLite to detect >50% liquidity deterioration, rejects >5% token-vs-pool price divergence, requires gap-free/fresh 1H/4H/1D candle history, preserves valid candle assessments for up to 6 hours across rotation cycles (while immediately invalidating on pool changes or live metric failures), suspends stale snapshots after 2 hours, and separates internal shadow technical evaluation (`shadow_evaluations`) from public signal admission.
 - **Spot-Only Long Boundary:** Solana on-chain spot outputs pass through a strict **Long + READY + TRADE** adapter boundary (`backend/app/sentinel/strategy_adapter.py`). Short-selling setups are never emitted for Solana spot assets, and no wallet signing or automated execution is triggered.
 
 ---
@@ -62,14 +62,14 @@ Sentinel is purpose-built for **Solana on-chain spot markets**:
 
 SwiftChart is an existing Crypto technical-scanning terminal. **All Sentinel functionality was built newly from 2 December 2026 onward** for this hackathon, cleanly isolated from pre-existing SwiftChart systems:
 
-### Newly Built for This Hackathon (Dec 2–6, 2026)
+### Newly Built for This Hackathon (Dec 2–7, 2026)
 - **CoinGecko Pro API Solana Client (`backend/app/sentinel/provider.py`):** Rate-limited client, persistent SQLite response cache, cycle/daily/monthly credit counters, full Solana catalog pagination, 50-mint on-chain batching, and multi-page 1H/4H/1D candle history retrieval.
 - **Canonical Solana Catalog & Stablecoin Exclusion (`catalog.py`, `stablecoins.py`, `stablecoin_registry.py`):** Mint-keyed deduplication, native-to-wrapped SOL mapping, base/quote orientation validation, and automatic USD stablecoin filtering.
-- **Risk-First Qualification & Deterministic Explanation Engine (`qualification.py`, `explanation.py`, `research.py`):** Multi-tier metrics, inclusive \$1M general volume floor, pool-observation liquidity collapse checks, 1H/4H/1D candle gap/freshness validation, honeypot blocking, and read-only plain-language risk breakdowns.
-- **Isolated SQLite WAL Persistence & High-Concurrency Read Cache (`store.py`):** Dedicated `sentinel.db` in WAL mode with atomic trigger-maintained `market_assets` projections, trigger-versioned in-memory summary/catalog caching, batched search queries, lease coordination, and qualification transition history.
+- **Risk-First Qualification, Candle Preservation & Deterministic Explanations (`qualification.py`, `explanation.py`, `research.py`, `service.py`):** Multi-tier metrics, inclusive \$200K primary-pool volume floor, 10-asset/cycle rotating candle validation with 6-hour freshness-bounded preservation, pool-observation liquidity collapse checks, 1H/4H/1D candle gap/freshness validation, honeypot blocking, isolated shadow technical analysis, and read-only plain-language risk breakdowns.
+- **Isolated SQLite WAL Persistence & High-Concurrency Read Cache (`store.py`):** Dedicated `sentinel.db` in WAL mode with atomic trigger-maintained `market_assets` projections, trigger-versioned in-memory summary/catalog caching, batched search queries, lease coordination, internal `shadow_evaluations` audit storage, and qualification transition history.
 - **Spot-Only Strategy Adapter Boundary (`strategy_adapter.py`):** Clean `SpotStrategyAdapter` interface enforcing Long + READY + TRADE spot-only output separation.
 - **Native Sentinel UI (`frontend/src/components/Sentinel*.jsx`, `frontend/src/lib/sentinel*.js`):** Centered **Sentinel** navigation tab, Qualified/Setups/Watchlist browse views, zero-API-cost local full-catalog search, asset market overview & liquidity pool cards, TradingView Lightweight Charts candle/signal renderer, and deterministic plain-language qualification explanations.
-- **Production Hardening & Crypto-Only Release (Dec 4–6, 2026):** Offline 900-second release-soak qualification with captured CoinGecko fixtures, protected staging validation, API-only production rollout on `https://api.swiftchart.xyz`, and live website publication on `https://swiftchart.xyz`.
+- **Production Hardening & Live Releases (Dec 4–7, 2026):** Offline 900-second release-soak qualification with captured CoinGecko fixtures, protected staging validation, API-only production rollouts on `https://api.swiftchart.xyz`, and live website publication on `https://swiftchart.xyz`.
 
 ### Pre-Existing SwiftChart Components (Built Before Dec 1 — Not Claimed as New Hackathon Work)
 - Core SwiftChart Crypto perpetual scanner, proprietary technical strategy/decision rules, Telegram alert bot, execution service, and the previously completed monochrome terminal design system.
@@ -82,7 +82,7 @@ SwiftChart is an existing Crypto technical-scanning terminal. **All Sentinel fun
 flowchart LR
   CG["CoinGecko Pro API\n(Catalog, Solana Onchain, OHLCV)"] --> P["Rate-Limited Provider\n(Cache + Credit Budgets)"]
   P --> C["Solana Mint & Pool\nCanonicalizer"]
-  C --> Q["Conservative Qualification\n($1M Vol Floor + Tier + Candles)"]
+  C --> Q["Conservative Qualification\n($200K Vol Floor + Tier + Candles)"]
   Q --> S["Isolated SQLite WAL Store\n(Trigger-Versioned Cache)"]
   S --> A["SpotStrategyAdapter\n(Long + READY + TRADE Only)"]
   S --> E["Deterministic Risk &\nResearch Explainer"]
@@ -120,7 +120,7 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 
-# Verify all 75 Sentinel backend tests pass offline (no API key needed)
+# Verify all 78 Sentinel backend tests pass offline (no API key needed)
 PYTHONPATH=. pytest -q tests/
 
 # Start the Sentinel API server (http://127.0.0.1:8000)
@@ -151,7 +151,7 @@ Open **http://localhost:5173** in your browser. Once the initial CoinGecko catal
 
 ## Known Limitations & Honest Disclosure
 
-- **Automatic Admission Remains Disabled (`SENTINEL_ADMISSION_ENABLED=false`):** In live production on `https://swiftchart.xyz`, Sentinel discovery, catalog search, and asset intelligence are live, while automatic admission into technical setup alerts remains deliberately off pending empirical review of Solana DEX candle-continuity thresholds (for example, live `JUP` meets market/liquidity/volume checks but is held on `Watchlist` due to recorded 1H/4H candle gaps).
+- **Automatic Admission Remains Disabled (`SENTINEL_ADMISSION_ENABLED=false`):** In live production on `https://swiftchart.xyz`, Sentinel discovery, catalog search, asset intelligence, and internal shadow strategy evaluation are live, while automatic public admission into technical setup alerts remains deliberately off pending empirical review (for example, live `JUP` meets market/liquidity/volume checks but is held on `Watchlist` due to recorded 1H/4H candle gaps).
 - **No Fabricated Signals or Profit Claims:** Sentinel never invents prices, fills missing OHLCV bars, or manufactures actionable setups to populate the UI. When no asset clears every qualification and strategy gate, the `Qualified` and `Setups` tabs accurately report zero active entries.
 - **No Automated Execution or Wallet Signing:** Sentinel is strictly an analytical discovery and risk-qualification system—it does not connect wallets, sign transactions, or submit on-chain orders.
 - **Active CoinGecko Solana Coverage Only:** Discovery covers active CoinGecko Solana listings (with primary pool metrics available via CoinGecko Onchain), not every newly deployed unindexed SPL token or every secondary liquidity pool.
