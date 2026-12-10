@@ -62,14 +62,15 @@ Sentinel is purpose-built for **Solana on-chain spot markets**:
 
 SwiftChart is an existing Crypto technical-scanning terminal. **All Sentinel functionality was built newly from 2 December 2026 onward** for this hackathon, cleanly isolated from pre-existing SwiftChart systems:
 
-### Newly Built for This Hackathon (Dec 2–7, 2026)
+### Newly Built for This Hackathon (Dec 2–10, 2026)
 - **CoinGecko Pro API Solana Client (`backend/app/sentinel/provider.py`):** Rate-limited client, persistent SQLite response cache, cycle/daily/monthly credit counters, full Solana catalog pagination, 50-mint on-chain batching, and multi-page 1H/4H/1D candle history retrieval.
 - **Canonical Solana Catalog & Stablecoin Exclusion (`catalog.py`, `stablecoins.py`, `stablecoin_registry.py`):** Mint-keyed deduplication, native-to-wrapped SOL mapping, base/quote orientation validation, and automatic USD stablecoin filtering.
 - **Risk-First Qualification, Candle Preservation & Deterministic Explanations (`qualification.py`, `explanation.py`, `research.py`, `service.py`):** Multi-tier metrics, inclusive \$200K primary-pool volume floor, 10-asset/cycle rotating candle validation with 6-hour freshness-bounded preservation, pool-observation liquidity collapse checks, 1H/4H/1D candle gap/freshness validation, honeypot blocking, isolated shadow technical analysis, and read-only plain-language risk breakdowns.
 - **Isolated SQLite WAL Persistence & High-Concurrency Read Cache (`store.py`):** Dedicated `sentinel.db` in WAL mode with atomic trigger-maintained `market_assets` projections, trigger-versioned in-memory summary/catalog caching, batched search queries, lease coordination, internal `shadow_evaluations` audit storage, and qualification transition history.
 - **Spot-Only Strategy Adapter Boundary (`strategy_adapter.py`):** Clean `SpotStrategyAdapter` interface enforcing Long + READY + TRADE spot-only output separation.
-- **Native Sentinel UI (`frontend/src/components/Sentinel*.jsx`, `frontend/src/lib/sentinel*.js`):** Centered **Sentinel** navigation tab, Qualified/Setups/Watchlist browse views, zero-API-cost local full-catalog search, asset market overview & liquidity pool cards, TradingView Lightweight Charts candle/signal renderer, and deterministic plain-language qualification explanations.
-- **Production Hardening & Live Releases (Dec 4–7, 2026):** Offline 900-second release-soak qualification with captured CoinGecko fixtures, protected staging validation, API-only production rollouts on `https://api.swiftchart.xyz`, and live website publication on `https://swiftchart.xyz`.
+- **Shared Post-Signal AI Research Engine (`AI Research Insight`):** Asynchronous, cached, post-signal market research synthesis integrated natively across SwiftChart Crypto Scan and Sentinel via OpenRouter (`meta/muse-ember-1.1:free` default, `OPENROUTER_ALLOW_PAID_MODELS=false`, `OPENROUTER_DATA_COLLECTION=deny`), with concurrent request deduplication, rate/budget guards, and deterministic fallback briefs. Invoked strictly *after* an independently confirmed `READY` signal—never during discovery, scanning, qualification, developing, or rejected setups—and never permitted to alter trade levels or decisions.
+- **Native Sentinel UI (`frontend/src/components/Sentinel*.jsx`, `frontend/src/lib/sentinel*.js`):** Centered **Sentinel** navigation tab, Qualified/Setups/Watchlist browse views, zero-API-cost local full-catalog search, streamlined Solana asset detail view matching SwiftChart's native trade ladder and `AI Research Insight` presentation, and deterministic plain-language qualification explanations.
+- **Production Hardening & Live Releases (Dec 4–10, 2026):** Offline 900-second release-soak qualification with captured CoinGecko fixtures and concurrent bot-writer stress, protected staging validation, rollback-safe API production rollouts on `https://api.swiftchart.xyz`, and live website publication on `https://swiftchart.xyz`.
 
 ### Pre-Existing SwiftChart Components (Built Before Dec 1 — Not Claimed as New Hackathon Work)
 - Core SwiftChart Crypto perpetual scanner, proprietary technical strategy/decision rules, Telegram alert bot, execution service, and the previously completed monochrome terminal design system.
@@ -85,15 +86,17 @@ flowchart LR
   C --> Q["Conservative Qualification\n($200K Vol Floor + Tier + Candles)"]
   Q --> S["Isolated SQLite WAL Store\n(Trigger-Versioned Cache)"]
   S --> A["SpotStrategyAdapter\n(Long + READY + TRADE Only)"]
+  A --> AI["Post-Signal AI Research Engine\n(Async, Cached, Free-Only + Fallback)"]
   S --> E["Deterministic Risk &\nResearch Explainer"]
-  S --> API["FastAPI /api/sentinel/*"]
+  S --> API["FastAPI /api/sentinel/* & /api/research/*"]
   A --> API
+  AI --> API
   E --> API
-  API --> UI["React + Vite Sentinel UI\n(Lightweight Charts)"]
+  API --> UI["React + Vite Sentinel UI\n(Trade Ladder + AI Research Insight)"]
 ```
 
 ### Public vs. Proprietary Boundary
-This public repository contains the **complete, runnable Sentinel discovery, qualification, persistence, research/explanation, API, and frontend codebase** built for the hackathon. SwiftChart's pre-existing proprietary trading strategy rules remain private behind the clean `SpotStrategyAdapter` interface in `backend/app/sentinel/strategy_adapter.py`. By default, `ReferenceNoTradeAdapter` runs cleanly without fabricating signals; developers can attach any custom `SpotStrategyAdapter` implementation locally. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for full details.
+This public repository contains the **complete, runnable Sentinel discovery, qualification, persistence, research/explanation, API, and frontend codebase** built for the hackathon. SwiftChart's pre-existing proprietary trading strategy rules and server-side methodology knowledge base remain private behind the clean `SpotStrategyAdapter` interface in `backend/app/sentinel/strategy_adapter.py`. By default, `ReferenceNoTradeAdapter` runs cleanly without fabricating signals; developers can attach any custom `SpotStrategyAdapter` implementation locally. When the optional post-signal AI Research Engine is enabled in production, only sanitized, post-signal verified evidence is sent to OpenRouter (`data_collection: deny`), never proprietary source code, credentials, or unrestricted database records. See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) for full details.
 
 ---
 

@@ -42,8 +42,8 @@ Verified directly against the live Superteam Earn listing on **6 December 2026**
 
 - [x] **No leaked API keys:** Verified via Gitleaks across the entire staged public repository (0 leaks).
 - [x] **No fabricated results or demo data presented as live:** Production bundles exclude dev fixtures; `Qualified` and `Setups` accurately report zero live qualified assets while automatic admission is disabled.
-- [x] **No proprietary trading strategy exposed unnecessarily:** `backend/app/strategy/` is completely excluded from the public hackathon repo and replaced by the clean `SpotStrategyAdapter` interface.
-- [x] **No production services modified or redeployed during submission prep:** `https://swiftchart.xyz` and its backend services remain untouched with `SENTINEL_ADMISSION_ENABLED=false`.
+- [x] **No proprietary trading strategy exposed unnecessarily:** `backend/app/strategy/` and server-side private methodology knowledge files are completely excluded from the public hackathon repo and replaced by the clean `SpotStrategyAdapter` interface.
+- [x] **Production safety & admission controls intact:** `https://swiftchart.xyz` and its backend services keep `SENTINEL_ADMISSION_ENABLED=false`, `LIVE_TRADING_ENABLED=false`, and `OPENROUTER_ALLOW_PAID_MODELS=false`.
 - [x] **One project, one track:** Prepared strictly for `Long Tail: Trading & Financial Markets with Coingecko Data` only.
 
 ---

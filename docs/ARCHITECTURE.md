@@ -26,6 +26,16 @@
 - **Trigger-Versioned In-Memory Cache:** A 1-row `snapshot_version` counter incremented by triggers on `assets`, `catalog`, and `runs` allows `/api/sentinel/universe` and `/api/sentinel/search` to serve isolated shallow-copied snapshots and cached catalog indexes while invalidating immediately on any write (including direct SQL updates).
 - **Batched Local Search:** `/api/sentinel/search` matches against the cached local catalog (zero upstream CoinGecko calls per keystroke) and batch-fetches matching `market_assets` rows in 500-mint chunks.
 
+## Post-Signal AI Research Layer (`AI Research Insight`)
+
+In live production at `https://swiftchart.xyz`, both Crypto Scan and Sentinel share a post-signal AI research service designed around a strict separation of authority (**SwiftChart finds the trade; AI explains the trade**):
+
+1. **Strict Post-Signal Activation:** The workflow is strictly `Market Data -> Quantitative Strategy -> Signal Qualification -> Confirmed READY Signal -> AI Research Insight`. Discovery, catalog refreshes, qualification checks, developing/pending setups, and rejected setups never invoke an LLM.
+2. **Read-Only Narrative Authority:** The AI layer synthesizes verified post-signal quantitative evidence and on-chain context into a single cohesive 3–4 paragraph `AI Research Insight` narrative. It cannot determine or alter trade direction, entry zone, stop loss, TP1/TP2 targets, risk-to-reward, or qualification status.
+3. **Free-Model-Only & Zero-Retention Policy:** Production routes to `meta/muse-ember-1.1:free` through OpenRouter with `OPENROUTER_ALLOW_PAID_MODELS=false` (blocking any automatic paid-model fallback), `OPENROUTER_DATA_COLLECTION=deny`, per-minute rate limits, and a daily request budget.
+4. **Asynchronous Caching, Deduplication & Isolation:** Reports are generated asynchronously off the signal-delivery path, persisted in an isolated SQLite database (`ai_research.db`) keyed by material signal fingerprint, deduplicated across concurrent requests, and backed by deterministic quantitative fallback briefs whenever the external provider is unavailable.
+5. **Private Boundary Preserved:** Proprietary strategy source code, private methodology knowledge files, API keys, and raw database dumps remain strictly server-side and are never included in this public repository or sent to clients.
+
 ## Customizing `SpotStrategyAdapter`
 
 To plug a custom spot-long technical strategy into this public repository:
